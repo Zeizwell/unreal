@@ -11,7 +11,9 @@ commit of this repository is that code unchanged, so `git diff` against it shows
 
 **[Windows x64](https://github.com/Zeizwell/unreal/releases/latest/download/Unreal-x64.zip)** · [Windows 32-bit](https://github.com/Zeizwell/unreal/releases/latest/download/Unreal-Win32.zip)
 
-Extract the entire ZIP to a writable folder and run `Unreal.exe`. Keep the EXE and DLLs from the same package together. Disk images and saved state are excluded. To use your own SD image, set `SDCARD` under `[ZC]` in `Unreal.ini`. The release ZIPs include both Trinity DLLs. The archives in `Unreal/bin` contain the standalone emulator with built-in AY FX.
+Extract the entire ZIP to a writable folder and run `Unreal.exe`. Keep the EXE and DLLs from the same package together. The included `wc.img` boots Wild Commander v1.11 rc6 with the Trinity SNDH player registered. Back up your own disk image before updating. The release ZIPs include both Trinity DLLs. The archives in `Unreal/bin` contain the standalone emulator with built-in AY FX.
+
+For SNDH playback use the release ZIP with `trinity_card.dll`. To keep an existing Wild Commander image, copy [SNDH.WMF](https://github.com/Zeizwell/unreal/releases/latest/download/SNDH.WMF) into `WC` and add `SNDH.WMF` under `[PLUGINS]` in `WC/wc.ini`. Open a track up to 120 KiB. Space pauses, Left/Right seek 10 seconds, Up/Down switch subtunes and Esc stops playback.
 
 The release uses `[AY]` settings `Chip=YM`, `Scheme=CHRV`, `AYFX=1`. In TurboSound mode only chip `#FF` goes through `trinity_card.dll`. Writes to `#FE` stay in the emulator and no longer overwrite the card registers.
 
@@ -67,7 +69,9 @@ rights to the original code stay with its authors; this fork only adds the chang
 
 **[Windows x64](https://github.com/Zeizwell/unreal/releases/latest/download/Unreal-x64.zip)** · [Windows 32 бита](https://github.com/Zeizwell/unreal/releases/latest/download/Unreal-Win32.zip)
 
-Распакуйте ZIP целиком в папку с правом записи и запустите `Unreal.exe`. Используйте EXE и DLL из одного комплекта. Образы дисков и сохранённое состояние в комплект не входят. Для подключения своего образа SD задайте `SDCARD` в секции `[ZC]` файла `Unreal.ini`. В ZIP из релиза входят обе DLL Trinity. Архивы в `Unreal/bin` содержат автономную сборку со встроенной моделью AY FX.
+Распакуйте ZIP целиком в папку с правом записи и запустите `Unreal.exe`. Используйте EXE и DLL из одного комплекта. В комплект входит новый образ `wc.img` с Wild Commander v1.11 rc6 и подключённым плеером Trinity SNDH. Перед обновлением сохраните свой образ. В ZIP из релиза входят обе DLL Trinity. Архивы в `Unreal/bin` содержат автономную сборку со встроенной моделью AY FX.
+
+Для SNDH скачайте ZIP релиза с `trinity_card.dll`. Если у вас свой образ Wild Commander, скопируйте [SNDH.WMF](https://github.com/Zeizwell/unreal/releases/latest/download/SNDH.WMF) в каталог `WC` и добавьте строку `SNDH.WMF` в секцию `[PLUGINS]` файла `WC/wc.ini`. Откройте трек до 120 КиБ. Пробел ставит на паузу, ←/→ перематывают на 10 секунд, ↑/↓ меняют мелодию, Esc останавливает плеер.
 
 В секции `[AY]` уже выставлены `Chip=YM`, `Scheme=CHRV`, `AYFX=1`. В режиме TurboSound через `trinity_card.dll` работает только чип `#FF`. Записи в `#FE` обрабатывает эмулятор, они больше не перезаписывают регистры карты.
 
