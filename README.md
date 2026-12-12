@@ -7,6 +7,16 @@ Unreal Speccy emulator (TS-Labs version) with fixes for ZX Evolution TS-Conf and
 Base: [tslabs/zx-evo](https://github.com/tslabs/zx-evo) `pentevo/unreal`, commit `02d4daf` (2024-07-08). The first
 commit of this repository is that code unchanged, so `git diff` against it shows exactly what was changed here.
 
+## [Download the latest release](https://github.com/Zeizwell/unreal/releases/latest)
+
+**[Windows x64](https://github.com/Zeizwell/unreal/releases/latest/download/Unreal-x64.zip)** · [Windows 32-bit](https://github.com/Zeizwell/unreal/releases/latest/download/Unreal-Win32.zip)
+
+Extract the entire ZIP to a writable folder and run `Unreal.exe`. Keep the EXE and DLLs from the same package together. Disk images and saved state are excluded. To use your own SD image, set `SDCARD` under `[ZC]` in `Unreal.ini`. The release ZIPs include both Trinity DLLs. The archives in `Unreal/bin` contain the standalone emulator with built-in AY FX.
+
+The release uses `[AY]` settings `Chip=YM`, `Scheme=CHRV`, `AYFX=1`. In TurboSound mode only chip `#FF` goes through `trinity_card.dll`. Writes to `#FE` stay in the emulator and no longer overwrite the card registers.
+
+For GS audio keep `[SOUND] GSType=BASS`. The optional `GSType=TRIN` connects GS ports to `trinity_gs.dll` for testing. It currently produces no GS audio.
+
 ## Changes
 
 - **SD card write** (`sdcard.cpp`): after a write the card moves on to the next state; in the original a write
@@ -52,6 +62,16 @@ rights to the original code stay with its authors; this fork only adds the chang
 
 Основа: [tslabs/zx-evo](https://github.com/tslabs/zx-evo) `pentevo/unreal`, коммит `02d4daf` (2024-07-08). Первый
 коммит этого репозитория - этот код без изменений, так что `git diff` от него показывает ровно то, что изменено здесь.
+
+## [Скачать последнюю версию](https://github.com/Zeizwell/unreal/releases/latest)
+
+**[Windows x64](https://github.com/Zeizwell/unreal/releases/latest/download/Unreal-x64.zip)** · [Windows 32 бита](https://github.com/Zeizwell/unreal/releases/latest/download/Unreal-Win32.zip)
+
+Распакуйте ZIP целиком в папку с правом записи и запустите `Unreal.exe`. Используйте EXE и DLL из одного комплекта. Образы дисков и сохранённое состояние в комплект не входят. Для подключения своего образа SD задайте `SDCARD` в секции `[ZC]` файла `Unreal.ini`. В ZIP из релиза входят обе DLL Trinity. Архивы в `Unreal/bin` содержат автономную сборку со встроенной моделью AY FX.
+
+В секции `[AY]` уже выставлены `Chip=YM`, `Scheme=CHRV`, `AYFX=1`. В режиме TurboSound через `trinity_card.dll` работает только чип `#FF`. Записи в `#FE` обрабатывает эмулятор, они больше не перезаписывают регистры карты.
+
+Для звука GS оставьте `GSType=BASS` в секции `[SOUND]`. Режим `GSType=TRIN` подключает порты GS к `trinity_gs.dll` для тестирования. Звук GS в этом режиме пока отсутствует.
 
 ## Изменения
 

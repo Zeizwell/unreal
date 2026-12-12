@@ -818,7 +818,8 @@ set1FFD:
          }
 
          ay_last_reg = val;
-         if (tc_on) tc_write(0, val);   // ZX Trinity card: sees every #FFFD write, tracks the chip itself
+         if (tc_on && comp.active_ay == 1)
+           tc_write(0, val);            // Карта в DLL слушает только чип #FF
          if ((conf.sound.ay_scheme == AY_SCHEME_AYX32) && (val >= 16))
            ayx32.write_addr((SNDAYX32::REG)val);
          else
@@ -842,9 +843,8 @@ set1FFD:
              n_ay = comp.active_ay;
          }
 
-         if (tc_on) tc_write(1, val);   // ZX Trinity card: every #BFFD write
          if (tc_on && n_ay == 1)
-           ;                            //   chip #FF is the card's: ay[1] plays its registers (tc_frame)
+           tc_write(1, val);            // Записи карты в ay[1] переносит tc_frame
          else if ((conf.sound.ay_scheme == AY_SCHEME_AYX32) && (ay_last_reg >= 16))
            ayx32.write(temp.sndblock ? 0 : cpu.t, val);
          else
