@@ -675,6 +675,9 @@ void update_screen()
         drawers[vid.mode].func(m);
         if (conf.mem_model == MM_TSL) draw_ts(vptr);
         t = vid.t_next - t; // calculate tacts used by drawers func
+        // draw_tstx rounds an odd slice up to a full cell. The next update
+        // starts at t_next, so credit the extra DRAM cycles in this slice.
+        if (vid.mode == M_TSTX && t > m) dram_t += int(t - m) * 2;
         n -= t; vid.line_pos += (u16)t;
       }
       // Render right border

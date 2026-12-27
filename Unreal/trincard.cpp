@@ -8,12 +8,13 @@
 extern SNDCHIP ay[2];
 
 bool tc_on = false;
+bool tc_dual = false;
 
 typedef int (*tc_init_t)(const char *log);
 typedef void (*tc_write_t)(int a0, unsigned char v);
 typedef unsigned char (*tc_read_t)(void);
 typedef void (*tc_run_t)(unsigned us);
-struct tc_wr_t { unsigned ns; unsigned char reg, val; };
+struct tc_wr_t { unsigned ns; unsigned char reg, val, chip; };
 typedef const tc_wr_t *(*tc_writes_t)(int *n);
 static tc_write_t f_write;
 static tc_read_t f_read;
@@ -42,13 +43,17 @@ void tc_init()
    if (!f_init || !f_write || !f_read || !f_run || !f_writes) return;
    strcpy(p + 1, "trinity_card.log");
    if (!f_init(path)) return;        // firmware start failed (chip test) - see the log
+   typedef int (*tc_count_t)(void);
+   tc_count_t count = (tc_count_t)GetProcAddress(h, "trin_chips");
+   tc_dual = count && count() == 2 && conf.sound.ay_scheme == AY_SCHEME_CHRV;
+   if (tc_dual) comp.active_ay = 1;  // после сброса RP выбран #FF
    tc_on = true;
    conf.sound.trinity = 0;           // the built-in AY FX model is off: the card is the real thing
    t_last = comp.t_states + cpu.t;
 }
 
 // The card runs up to the current CPU tact (before every access: its answer depends on time). Its chip writes go
-// to ay[1] at their own moments (timer effects and SNDH digis change registers many times per frame)
+// to both PSGs at their own moments (timer effects and SNDH digis change registers many times per frame)
 static void tc_catch_up()
 {
    __int64 now = comp.t_states + cpu.t;
@@ -63,8 +68,10 @@ static void tc_catch_up()
       __int64 t = t_last + (__int64)w[i].ns * cpufq / 1000000000 - comp.t_states;   // tact in this frame (as cpu.t)
       if (t < 1) t = 1;
       if (t > cpu.t) t = cpu.t;
-      ay[1].select(w[i].reg);
-      ay[1].write(temp.sndblock ? 0 : (unsigned)t, w[i].val);
+      // В старом ABI последний байт был выравниванием, его не читаем.
+      unsigned index = tc_dual && w[i].chip == 1 ? 0 : 1;
+      ay[index].select(w[i].reg);
+      ay[index].write(temp.sndblock ? 0 : (unsigned)t, w[i].val);
    }
    t_last += (__int64)us * cpufq / 1000000;
 }
@@ -127,4 +134,5 @@ void tc_frame()
    if (fq == fq_last) return;
    fq_last = fq;
    ay[1].set_timings(conf.intfq * conf.frame, fq, conf.sound.fq);
+   if (tc_dual) ay[0].set_timings(conf.intfq * conf.frame, fq, conf.sound.fq);
 }

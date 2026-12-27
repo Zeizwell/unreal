@@ -796,7 +796,7 @@ set1FFD:
          switch (conf.sound.ay_scheme)
          {
            case AY_SCHEME_CHRV:
-             if ((val & 0xF8) == 0xF8)
+             if ((val & 0xF8) == 0xF8 || (tc_dual && val >= 0xF0))
              {
                if (conf.sound.ay_chip == (SNDCHIP::CHIP_YM2203))
                {
@@ -808,7 +808,7 @@ set1FFD:
            break;
 
            case AY_SCHEME_AYX32:
-             if ((val & 0xF8) == 0xF8)
+             if ((val & 0xF8) == 0xF8 || (tc_dual && val >= 0xF0))
                comp.active_ay = ~val & 1;
            break;
 
@@ -818,8 +818,8 @@ set1FFD:
          }
 
          ay_last_reg = val;
-         if (tc_on && comp.active_ay == 1)
-           tc_write(0, val);            // Карта в DLL слушает только чип #FF
+         if (tc_on && (tc_dual || comp.active_ay == 1))
+           tc_write(0, val);            // В режиме A2 сама DLL декодирует #FF и #FE
          if ((conf.sound.ay_scheme == AY_SCHEME_AYX32) && (val >= 16))
            ayx32.write_addr((SNDAYX32::REG)val);
          else
@@ -843,8 +843,8 @@ set1FFD:
              n_ay = comp.active_ay;
          }
 
-         if (tc_on && n_ay == 1)
-           tc_write(1, val);            // Записи карты в ay[1] переносит tc_frame
+         if (tc_on && (tc_dual || n_ay == 1))
+           tc_write(1, val);            // Записи обоих чипов переносит tc_frame
          else if ((conf.sound.ay_scheme == AY_SCHEME_AYX32) && (ay_last_reg >= 16))
            ayx32.write(temp.sndblock ? 0 : cpu.t, val);
          else
@@ -1369,7 +1369,7 @@ __inline u8 in1(unsigned port)
    // xxFD - AY
    if ((p1 == 0xFD) && conf.sound.ay_scheme)
    {
-      if ((conf.sound.ay_scheme == AY_SCHEME_CHRV) && (conf.sound.ay_chip == (SNDCHIP::CHIP_YM2203)) && (tfmstatuson0 == 0))
+      if (!tc_dual && (conf.sound.ay_scheme == AY_SCHEME_CHRV) && (conf.sound.ay_chip == (SNDCHIP::CHIP_YM2203)) && (tfmstatuson0 == 0))
         return 0x7F;  // always ready
 
       if ((p2 & 0xC0) != 0xC0)
@@ -1389,8 +1389,8 @@ __inline u8 in1(unsigned port)
       }
 
       u8 rc;
-      if (tc_on && n_ay == 1)
-        rc = tc_read();                 // ZX Trinity card: chip #FF is its
+      if (tc_on && (tc_dual || n_ay == 1))
+        rc = tc_read();                 // ZX Trinity card: read selected chip
       else if ((conf.sound.ay_scheme == AY_SCHEME_AYX32) && (ay_last_reg >= 16))
         rc = ayx32.read();
       else
